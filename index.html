@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Business Hub — calendar, money and spreadsheets in one place.">
+<title>Business Hub</title>
+<style>
+  :root{
+    --bg:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+    --line:#e1e0d9; --border:rgba(11,11,11,.10);
+    --accent:#2a78d6; --accent-press:#256abf; --on-accent:#ffffff;
+    --good-text:#006300; --bad-text:#d03b3b; --warn:#fab219;
+    --good-bg:rgba(12,163,12,.12); --bad-bg:rgba(208,59,59,.10); --neutral-bg:rgba(11,11,11,.06);
+    --shadow:0 1px 3px rgba(11,11,11,.08);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+    --line:#2c2c2a; --border:rgba(255,255,255,.10);
+    --accent:#3987e5; --accent-press:#5598e7; --on-accent:#ffffff;
+    --good-text:#0ca30c; --bad-text:#e66767; --warn:#fab219;
+    --good-bg:rgba(12,163,12,.16); --bad-bg:rgba(230,103,103,.14); --neutral-bg:rgba(255,255,255,.08);
+    --shadow:none;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+      --line:#2c2c2a; --border:rgba(255,255,255,.10);
+      --accent:#3987e5; --accent-press:#5598e7; --on-accent:#ffffff;
+      --good-text:#0ca30c; --bad-text:#e66767; --warn:#fab219;
+      --good-bg:rgba(12,163,12,.16); --bad-bg:rgba(230,103,103,.14); --neutral-bg:rgba(255,255,255,.08);
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    overflow-x:hidden; min-height:100dvh;
+  }
+  .appbar{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .appbar h1{font-size:20px; font-weight:700; margin:0; letter-spacing:-.01em}
+  .icon-btn{
+    width:48px; height:48px; border-radius:24px; border:none; background:transparent;
+    color:var(--ink-2); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .icon-btn:active{background:var(--neutral-bg)}
+  main{padding:16px 16px calc(96px + env(safe-area-inset-bottom)) 16px; max-width:520px; margin:0 auto}
+  section[hidden]{display:none}
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:16px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .card h2{font-size:16px; font-weight:700; margin:0 0 4px}
+  .card h2 + p.sub{margin-top:0}
+  p.sub{color:var(--ink-2); font-size:14px; margin:2px 0 12px}
+  .row{display:flex; gap:10px; align-items:center}
+  .row.wrap{flex-wrap:wrap}
+  .grow{flex:1; min-width:0}
+
+  /* KPI stat tiles */
+  .kpi-cap{font-size:12px; font-weight:700; color:var(--ink-2); text-transform:uppercase; letter-spacing:.05em; margin:2px 2px 6px}
+  .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px}
+  .tile{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:12px; box-shadow:var(--shadow); min-width:0;
+  }
+  .tile .lbl{font-size:12px; color:var(--ink-2); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tile .val{font-size:19px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .val.good{color:var(--good-text)} .val.bad{color:var(--bad-text)}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600;
+    padding:4px 10px; border-radius:999px; background:var(--neutral-bg); color:var(--ink-2);
+    white-space:nowrap;
+  }
+  .pill.good{background:var(--good-bg); color:var(--good-text)}
+  .pill.bad{background:var(--bad-bg); color:var(--bad-text)}
+  .dot{width:8px; height:8px; border-radius:4px; background:currentColor; flex:none}
+
+  button.btn{
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    min-height:48px; padding:12px 16px; border-radius:12px; border:none; cursor:pointer;
+    font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--accent); color:var(--on-accent);
+  }
+  button.btn:active{background:var(--accent-press)}
+  button.btn.secondary{background:var(--surface); color:var(--ink); border:1px solid var(--border)}
+  button.btn.secondary:active{background:var(--neutral-bg)}
+  button.btn.danger{background:transparent; color:var(--bad-text); border:1px solid var(--border)}
+  button.btn:disabled{opacity:.45; pointer-events:none}
+  button.btn + button.btn{margin-top:10px}
+
+  label.fld{display:block; margin-bottom:12px}
+  label.fld span{display:block; font-size:13px; font-weight:600; color:var(--ink-2); margin-bottom:5px}
+  input[type=text],input[type=date],input[type=time],select{
+    width:100%; min-height:48px; padding:10px 12px; border-radius:12px;
+    border:1px solid var(--border); background:var(--bg); color:var(--ink);
+    font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px}
+
+  .list{margin:0; padding:0; list-style:none}
+  .list li{
+    display:flex; align-items:center; gap:12px; padding:12px 2px;
+    border-top:1px solid var(--line); min-height:56px;
+  }
+  .list li:first-child{border-top:none}
+  .li-main{flex:1; min-width:0}
+  .li-title{font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .li-sub{font-size:13px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .li-amt{font-weight:700; font-size:15px; white-space:nowrap}
+  .li-amt.good{color:var(--good-text)} .li-amt.bad{color:var(--bad-text)}
+  .del{
+    width:44px; height:44px; flex:none; border:none; background:transparent; color:var(--muted);
+    border-radius:22px; font-size:20px; cursor:pointer;
+  }
+  .del:active{background:var(--neutral-bg)}
+
+  .day-h{font-size:13px; font-weight:700; color:var(--ink-2); margin:14px 0 2px; text-transform:uppercase; letter-spacing:.04em}
+  .day-h:first-child{margin-top:0}
+  .empty{color:var(--muted); font-size:14px; text-align:center; padding:18px 8px}
+
+  details{border-top:1px solid var(--line); padding:10px 0}
+  details:first-of-type{border-top:none}
+  summary{font-weight:600; font-size:15px; cursor:pointer; min-height:36px; display:flex; align-items:center}
+  details ol,details ul{padding-left:20px; color:var(--ink-2); font-size:14px}
+  details li{margin:6px 0}
+  code.k{
+    background:var(--neutral-bg); border-radius:6px; padding:1px 6px;
+    font:13px ui-monospace,Menlo,Consolas,monospace; word-break:break-all;
+  }
+  .origin-box{
+    display:flex; gap:8px; align-items:center; background:var(--neutral-bg);
+    border-radius:12px; padding:10px 12px; margin:10px 0;
+  }
+  .origin-box code{flex:1; min-width:0; font:13px ui-monospace,Menlo,Consolas,monospace; word-break:break-all; color:var(--ink)}
+  .origin-box button{
+    flex:none; border:none; background:var(--accent); color:var(--on-accent);
+    border-radius:8px; padding:8px 12px; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .note{
+    font-size:13.5px; color:var(--ink-2); background:var(--neutral-bg);
+    border-radius:12px; padding:10px 12px; margin-top:10px;
+  }
+
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    display:flex; background:var(--surface); border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar button{
+    flex:1; min-height:64px; border:none; background:transparent; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    color:var(--muted); font:600 11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  .tabbar button svg{width:24px; height:24px}
+  .tabbar button[aria-current="page"]{color:var(--accent)}
+
+  #toast{
+    position:fixed; left:16px; right:16px; bottom:calc(84px + env(safe-area-inset-bottom));
+    z-index:40; background:var(--ink); color:var(--bg); border-radius:12px; padding:12px 16px;
+    font-size:14px; font-weight:600; text-align:center; opacity:0; pointer-events:none;
+    transform:translateY(8px); transition:opacity .2s, transform .2s;
+  }
+  #toast.show{opacity:1; transform:none}
+  @media (prefers-reduced-motion: reduce){ #toast{transition:none} }
+  input[type=file]{display:none}
+  .status-row{display:flex; align-items:center; gap:12px; padding:12px 2px; border-top:1px solid var(--line); min-height:56px}
+  .status-row:first-child{border-top:none}
+  .status-row .nm{flex:1; font-weight:600; font-size:15px}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <h1 id="appTitle">Business Hub</h1>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark mode" title="Light / dark">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home">
+    <div class="card">
+      <h2 id="greeting">Hello</h2>
+      <p class="sub" id="todayLine"></p>
+      <div class="row wrap" id="homeStatus"></div>
+    </div>
+
+    <div class="kpi-cap">This month</div>
+    <div class="kpis">
+      <div class="tile"><div class="lbl">Income</div><div class="val good" id="kpiIncomeHome">$0</div></div>
+      <div class="tile"><div class="lbl">Expenses</div><div class="val bad" id="kpiExpenseHome">$0</div></div>
+      <div class="tile"><div class="lbl">Net</div><div class="val" id="kpiNetHome">$0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Today's schedule</h2>
+      <div id="homeAgenda"><p class="empty">Connect Google Calendar to see today's events here.</p></div>
+      <button class="btn secondary" data-goto="calendar">Open calendar</button>
+    </div>
+
+    <div class="card">
+      <h2>Quick actions</h2>
+      <button class="btn secondary" data-goto="money">Add income or expense</button>
+      <button class="btn secondary" data-goto="excel">Export to Excel</button>
+    </div>
+  </section>
+
+  <!-- ============ CALENDAR ============ -->
+  <section id="view-calendar" hidden>
+    <div class="card" id="calSetupCard" hidden>
+      <h2>Set up Google Calendar</h2>
+      <p class="sub">One-time setup: create a free Google "Client ID" and paste it in Settings. Step-by-step guide included.</p>
+      <button class="btn" data-goto="settings">Go to Settings</button>
+    </div>
+
+    <div class="card" id="calConnectCard" hidden>
+      <h2>Google Calendar</h2>
+      <p class="sub">Your Client ID is saved. Sign in with Google to load your calendar.</p>
+      <button class="btn" id="btnConnectGoogle">Sign in with Google</button>
+    </div>
+
+    <div id="calMain" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 class="grow" style="margin:0">Next 14 days</h2>
+          <button class="btn secondary" id="btnRefreshCal" style="width:auto; min-height:40px; padding:8px 14px">Refresh</button>
+        </div>
+        <div id="eventList"><p class="empty">Loading events…</p></div>
+      </div>
+
+      <div class="card">
+        <h2>Add event</h2>
+        <label class="fld"><span>Title</span><input type="text" id="evTitle" placeholder="e.g. Meet customer"></label>
+        <div class="row">
+          <label class="fld grow"><span>Date</span><input type="date" id="evDate"></label>
+          <label class="fld grow"><span>Start time</span><input type="time" id="evTime"></label>
+        </div>
+        <label class="fld"><span>Length</span>
+          <select id="evDur">
+            <option value="30">30 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="90">1.5 hours</option>
+            <option value="120">2 hours</option>
+          </select>
+        </label>
+        <button class="btn" id="btnAddEvent">Add to Google Calendar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MONEY ============ -->
+  <section id="view-money" hidden>
+    <div class="kpi-cap">This month</div>
+    <div class="kpis">
+      <div class="tile"><div class="lbl">Income</div><div class="val good" id="kpiIncome">$0</div></div>
+      <div class="tile"><div class="lbl">Expenses</div><div class="val bad" id="kpiExpense">$0</div></div>
+      <div class="tile"><div class="lbl">Net</div><div class="val" id="kpiNet">$0</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Import from QuickBooks</h2>
+      <p class="sub">In QuickBooks: Reports → run a report (e.g. "Transaction List by Date") → Export → CSV. Then load that file here.</p>
+      <label class="fld"><span>Treat amounts as</span>
+        <select id="importKind">
+          <option value="auto" selected>Auto-detect (recommended)</option>
+          <option value="income">All income</option>
+          <option value="expense">All expenses</option>
+        </select>
+      </label>
+      <button class="btn" id="btnImportCsv">Choose CSV file</button>
+      <input type="file" id="fileCsv" accept=".csv,text/csv">
+      <div class="note">A website file can't connect straight to QuickBooks' servers — Intuit blocks that for safety, it needs a small server app. CSV import works today; ask for the server version if you want automatic live sync.</div>
+    </div>
+
+    <div class="card">
+      <h2>Add by hand</h2>
+      <label class="fld"><span>Description</span><input type="text" id="txDesc" placeholder="e.g. Paid supplier"></label>
+      <div class="row">
+        <label class="fld grow"><span>Amount</span><input type="text" id="txAmt" inputmode="decimal" placeholder="0.00"></label>
+        <label class="fld grow"><span>Type</span>
+          <select id="txKind"><option value="income">Income</option><option value="expense">Expense</option></select>
+        </label>
+      </div>
+      <label class="fld"><span>Date</span><input type="date" id="txDate"></label>
+      <button class="btn" id="btnAddTx">Save</button>
+    </div>
+
+    <div class="card">
+      <h2>Transactions</h2>
+      <ul class="list" id="txList"></ul>
+      <p class="empty" id="txEmpty">Nothing yet. Import a QuickBooks CSV or add one by hand.</p>
+      <button class="btn danger" id="btnClearTx" hidden>Delete all transactions</button>
+    </div>
+  </section>
+
+  <!-- ============ EXCEL ============ -->
+  <section id="view-excel" hidden>
+    <div class="card">
+      <h2>Export to Excel</h2>
+      <p class="sub">Creates a real .xlsx file you can open in Excel, Google Sheets or send by email. No account or key needed.</p>
+      <button class="btn" id="btnExportTx">Export transactions (<span id="cntTx">0</span>)</button>
+      <button class="btn secondary" id="btnExportEv">Export calendar events (<span id="cntEv">0</span>)</button>
+    </div>
+    <div class="card">
+      <h2>Import from Excel</h2>
+      <p class="sub">Load an .xlsx or .csv file with your income/expenses. Needs columns like Date, Description, Amount.</p>
+      <label class="fld"><span>Treat amounts as</span>
+        <select id="importKindX">
+          <option value="auto" selected>Auto-detect (recommended)</option>
+          <option value="income">All income</option>
+          <option value="expense">All expenses</option>
+        </select>
+      </label>
+      <button class="btn" id="btnImportXlsx">Choose Excel file</button>
+      <input type="file" id="fileXlsx" accept=".xlsx,.xls,.csv">
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings">
+    <div class="card">
+      <h2>Connections</h2>
+      <div class="status-row"><span class="nm">Google Calendar</span><span class="pill" id="stGoogle"><span class="dot"></span>Not set up</span></div>
+      <div class="status-row"><span class="nm">Excel</span><span class="pill good" id="stExcel"><span class="dot"></span>Ready — no key needed</span></div>
+      <div class="status-row"><span class="nm">QuickBooks (CSV)</span><span class="pill" id="stQb"><span class="dot"></span>No data yet</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Google Calendar setup</h2>
+      <p class="sub">Google doesn't use a simple API key for calendars — it uses a free "Client ID" that you create once (about 10 minutes). Your ID is not a password and is safe to use in this app.</p>
+      <p class="sub" style="margin-bottom:4px"><strong>This app's address</strong> — you'll need it in step 6:</p>
+      <div class="origin-box"><code id="originText"></code><button id="btnCopyOrigin">Copy</button></div>
+      <details>
+        <summary>Show me the steps</summary>
+        <ol>
+          <li>On a computer, go to <code class="k">console.cloud.google.com</code> and sign in with the same Google account as your calendar.</li>
+          <li>Create a project (any name, e.g. "My Business Hub").</li>
+          <li>Menu → <strong>APIs &amp; Services → Library</strong> → search <strong>Google Calendar API</strong> → <strong>Enable</strong>.</li>
+          <li>Menu → <strong>APIs &amp; Services → OAuth consent screen</strong> → choose <strong>External</strong> → enter an app name and your email → save.</li>
+          <li>Still on the consent screen: under <strong>Test users</strong>, add your own Gmail address.</li>
+          <li>Menu → <strong>APIs &amp; Services → Credentials</strong> → <strong>Create credentials → OAuth client ID</strong> → type <strong>Web application</strong> → under <strong>Authorized JavaScript origins</strong> click "Add URI" and paste this app's address from above.</li>
+          <li>Click Create, copy the <strong>Client ID</strong> (it ends in <code class="k">.apps.googleusercontent.com</code>) and paste it below.</li>
+        </ol>
+      </details>
+      <label class="fld" style="margin-top:12px"><span>Google Client ID</span>
+        <input type="text" id="inClientId" placeholder="xxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="btn" id="btnSaveClientId">Save</button>
+      <button class="btn secondary" id="btnTestGoogle">Test connection</button>
+    </div>
+
+    <div class="card">
+      <h2>QuickBooks</h2>
+      <p class="sub">This app reads QuickBooks data through CSV files you export — that works today with no key. A direct live connection to QuickBooks is blocked by Intuit for browser-only apps; it needs a small server program plus an Intuit developer account. If you want that, ask Claude to build the server version.</p>
+      <details>
+        <summary>How to export a CSV from QuickBooks</summary>
+        <ol>
+          <li>Open QuickBooks Online → <strong>Reports</strong>.</li>
+          <li>Run <strong>Transaction List by Date</strong> (or any report you like).</li>
+          <li>Set the date range → click the export icon → <strong>Export to CSV</strong>.</li>
+          <li>Open this app on your phone → Money tab → <strong>Choose CSV file</strong>.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Put this app on your Pixel</h2>
+      <details>
+        <summary>Publish on Render (one time)</summary>
+        <ol>
+          <li>Go to <code class="k">render.com</code> → sign in → <strong>New → Static Site</strong>.</li>
+          <li>Connect your GitHub and pick the repo <code class="k">simontoquic06/simontoquic06</code>.</li>
+          <li>Leave build command empty; set Publish directory to <code class="k">.</code> (a single dot).</li>
+          <li>Click Create — Render gives you a link like <code class="k">https://yourapp.onrender.com</code>.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Install on your Pixel 9 home screen</summary>
+        <ol>
+          <li>Open your Render link in Chrome on the Pixel.</li>
+          <li>Tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong> → <strong>Install</strong>.</li>
+          <li>It now opens full-screen like a normal app.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Your data</h2>
+      <p class="sub">Everything is stored on this device only. Nothing is uploaded anywhere except when you talk to Google Calendar yourself.</p>
+      <button class="btn danger" id="btnWipe">Erase all app data</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <button data-tab="home" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    Home
+  </button>
+  <button data-tab="calendar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    Calendar
+  </button>
+  <button data-tab="money">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Money
+  </button>
+  <button data-tab="excel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+    Excel
+  </button>
+  <button data-tab="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55h0a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- storage ---------------- */
+var K = { txns:'bizhub.txns', events:'bizhub.events', cid:'bizhub.googleClientId', theme:'bizhub.theme', tok:'bizhub.gtoken' };
+function load(key, fallback){ try{ var v = localStorage.getItem(key); return v===null ? fallback : JSON.parse(v); }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+var txns   = load(K.txns, []);
+var events = load(K.events, []);   // cached copy of Google events for Home + Excel export
+var clientId = load(K.cid, '');
+
+/* ---------------- helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id'+Date.now()+Math.random().toString(36).slice(2); }
+var fmtMoney = new Intl.NumberFormat(undefined, {style:'currency', currency:'USD', maximumFractionDigits:2});
+var fmtMoney0 = new Intl.NumberFormat(undefined, {style:'currency', currency:'USD', maximumFractionDigits:0});
+function money(n){ return fmtMoney.format(n); }
+function money0(n){ return Math.abs(n)>=1000 ? fmtMoney0.format(n) : fmtMoney.format(n); }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+var toastTimer=null;
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+/* ---------------- theme ---------------- */
+(function initTheme(){
+  var t = load(K.theme, '');
+  if(t) document.documentElement.setAttribute('data-theme', t);
+  $('themeBtn').addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    if(!cur) cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var next = cur==='dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    save(K.theme, next);
+  });
+})();
+
+/* ---------------- tabs ---------------- */
+var tabs=['home','calendar','money','excel','settings'];
+function show(tab){
+  tabs.forEach(function(t){
+    $('view-'+t).hidden = (t!==tab);
+    document.querySelectorAll('.tabbar button').forEach(function(b){
+      if(b.dataset.tab===t) b.toggleAttribute('aria-current', false);
+    });
+  });
+  document.querySelectorAll('.tabbar button').forEach(function(b){
+    if(b.dataset.tab===tab) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+  if(tab==='calendar') renderCalendarState();
+}
+document.querySelectorAll('.tabbar button').forEach(function(b){
+  b.addEventListener('click', function(){ show(b.dataset.tab); });
+});
+document.querySelectorAll('[data-goto]').forEach(function(b){
+  b.addEventListener('click', function(){ show(b.dataset.goto); });
+});
+$('view-settings').hidden = true;
+
+/* ---------------- money core ---------------- */
+function parseAmount(s){
+  if(typeof s==='number') return s;
+  s = String(s||'').trim();
+  if(!s) return NaN;
+  var neg = /^\(.*\)$/.test(s) || /^-/.test(s);
+  s = s.replace(/[()$,\s]/g,'').replace(/^-/,'');
+  var n = parseFloat(s);
+  if(isNaN(n)) return NaN;
+  return neg ? -n : n;
+}
+function normDate(s){
+  if(s instanceof Date && !isNaN(s)) return s.toISOString().slice(0,10);
+  s = String(s||'').trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if(m){
+    var y = m[3].length===2 ? '20'+m[3] : m[3];
+    return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
+  }
+  var d = new Date(s);
+  return isNaN(d) ? null : d.toISOString().slice(0,10);
+}
+function monthTotals(){
+  var pre = todayISO().slice(0,7), inc=0, exp=0;
+  txns.forEach(function(t){
+    if(t.date && t.date.slice(0,7)===pre){
+      if(t.kind==='income') inc+=t.amount; else exp+=t.amount;
+    }
+  });
+  return {inc:inc, exp:exp, net:inc-exp};
+}
+function renderMoney(){
+  var m = monthTotals();
+  ['kpiIncome','kpiIncomeHome'].forEach(function(id){ $(id).textContent = money0(m.inc); });
+  ['kpiExpense','kpiExpenseHome'].forEach(function(id){ $(id).textContent = money0(m.exp); });
+  ['kpiNet','kpiNetHome'].forEach(function(id){
+    var el=$(id); el.textContent = money0(m.net);
+    el.classList.remove('good','bad');
+    if(m.net>0) el.classList.add('good'); else if(m.net<0) el.classList.add('bad');
+  });
+  var listEl = $('txList');
+  var sorted = txns.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  listEl.innerHTML = sorted.slice(0,200).map(function(t){
+    var sign = t.kind==='income' ? '+' : '−';
+    var cls  = t.kind==='income' ? 'good' : 'bad';
+    return '<li data-id="'+esc(t.id)+'">'
+      + '<div class="li-main"><div class="li-title">'+esc(t.desc||'(no description)')+'</div>'
+      + '<div class="li-sub">'+esc(t.date||'no date')+'</div></div>'
+      + '<span class="li-amt '+cls+'">'+sign+' '+money(Math.abs(t.amount))+'</span>'
+      + '<button class="del" aria-label="Delete">✕</button></li>';
+  }).join('');
+  $('txEmpty').hidden = txns.length>0;
+  $('btnClearTx').hidden = txns.length===0;
+  $('cntTx').textContent = txns.length;
+  renderStatusPills();
+}
+$('txList').addEventListener('click', function(e){
+  var btn = e.target.closest('.del'); if(!btn) return;
+  var li = btn.closest('li'); var id = li.getAttribute('data-id');
+  txns = txns.filter(function(t){ return t.id!==id; });
+  save(K.txns, txns); renderMoney(); toast('Deleted');
+});
+$('btnClearTx').addEventListener('click', function(){
+  if(confirm('Delete ALL '+txns.length+' transactions? This cannot be undone.')){
+    txns=[]; save(K.txns, txns); renderMoney(); toast('All transactions deleted');
+  }
+});
+$('btnAddTx').addEventListener('click', function(){
+  var amt = parseAmount($('txAmt').value);
+  if(isNaN(amt) || amt===0){ toast('Enter an amount first'); return; }
+  txns.push({ id:uid(), date: $('txDate').value || todayISO(), desc: $('txDesc').value.trim(),
+              amount: Math.abs(amt), kind: $('txKind').value, src:'manual' });
+  save(K.txns, txns); renderMoney();
+  $('txDesc').value=''; $('txAmt').value='';
+  toast('Saved');
+});
+
+/* ---------------- CSV / Excel import ---------------- */
+function parseCSV(text){
+  var rows=[], row=[], field='', inQ=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){ field+='"'; i++; } else inQ=false; }
+      else field+=c;
+    }else{
+      if(c==='"') inQ=true;
+      else if(c===','){ row.push(field); field=''; }
+      else if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else if(c!=='\r') field+=c;
+    }
+  }
+  if(field!=='' || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return String(x).trim()!==''; }); });
+}
+function findCol(headers, patterns){
+  for(var p=0;p<patterns.length;p++){
+    for(var i=0;i<headers.length;i++){
+      if(patterns[p].test(headers[i])) return i;
+    }
+  }
+  return -1;
+}
+function importRows(rows, kindMode){
+  if(rows.length<2){ toast('That file looks empty'); return; }
+  var headers = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  var ciDate = findCol(headers,[/^date$/, /date/]);
+  var ciAmt  = findCol(headers,[/^amount$/, /amount/, /^total$/, /total/]);
+  var ciDeb  = findCol(headers,[/debit/]);
+  var ciCred = findCol(headers,[/credit/]);
+  var ciDesc = findCol(headers,[/description/, /memo/, /^name$/, /payee/, /customer/, /vendor/, /name/]);
+  var ciType = findCol(headers,[/transaction type/, /^type$/, /type/]);
+  if(ciAmt<0 && ciDeb<0 && ciCred<0){ toast('No Amount column found in that file'); return; }
+
+  var added=0, skipped=0;
+  var existing={};
+  txns.forEach(function(t){ existing[(t.date||'')+'|'+t.amount+'|'+t.kind+'|'+(t.desc||'')]=1; });
+
+  for(var r=1;r<rows.length;r++){
+    var row = rows[r];
+    var amount=NaN, kind=null;
+    if(ciDeb>=0 || ciCred>=0){
+      var d = ciDeb>=0 ? parseAmount(row[ciDeb]) : NaN;
+      var cr= ciCred>=0 ? parseAmount(row[ciCred]) : NaN;
+      if(!isNaN(d) && d!==0){ amount=Math.abs(d); kind='expense'; }
+      else if(!isNaN(cr) && cr!==0){ amount=Math.abs(cr); kind='income'; }
+    }
+    if(isNaN(amount) && ciAmt>=0){
+      var a = parseAmount(row[ciAmt]);
+      if(!isNaN(a) && a!==0){ amount=Math.abs(a); kind = a<0 ? 'expense' : 'income'; }
+    }
+    if(isNaN(amount)){ skipped++; continue; }
+
+    if(kindMode==='income' || kindMode==='expense'){ kind=kindMode; }
+    else if(ciType>=0){
+      var ty = String(row[ciType]||'').toLowerCase();
+      if(/expense|bill|check|cheque|purchase|payment sent|debit/.test(ty)) kind='expense';
+      else if(/invoice|sales|deposit|payment received|receipt|credit/.test(ty)) kind='income';
+    }
+    var desc = ciDesc>=0 ? String(row[ciDesc]||'').trim() : '';
+    var date = ciDate>=0 ? normDate(row[ciDate]) : null;
+    var sig = (date||'')+'|'+amount+'|'+kind+'|'+desc;
+    if(existing[sig]){ skipped++; continue; }
+    existing[sig]=1;
+    txns.push({ id:uid(), date:date, desc:desc, amount:amount, kind:kind||'income', src:'import' });
+    added++;
+  }
+  save(K.txns, txns); renderMoney();
+  toast('Imported '+added+' transaction'+(added===1?'':'s')+(skipped?' ('+skipped+' skipped)':''));
+}
+$('btnImportCsv').addEventListener('click', function(){ $('fileCsv').click(); });
+$('fileCsv').addEventListener('change', function(){
+  var f=this.files[0]; this.value=''; if(!f) return;
+  var kindMode=$('importKind').value;
+  var rd=new FileReader();
+  rd.onload=function(){ importRows(parseCSV(String(rd.result)), kindMode); };
+  rd.readAsText(f);
+});
+
+/* ---------------- SheetJS (Excel) ---------------- */
+var xlsxPromise=null;
+function loadSheetJS(){
+  if(window.XLSX) return Promise.resolve();
+  if(xlsxPromise) return xlsxPromise;
+  xlsxPromise = new Promise(function(res, rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.onload=function(){ res(); };
+    s.onerror=function(){ xlsxPromise=null; rej(new Error('offline')); };
+    document.head.appendChild(s);
+  });
+  return xlsxPromise;
+}
+function downloadBlob(blob, name){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportRows(rowsOfObjects, baseName, sheetName){
+  if(!rowsOfObjects.length){ toast('Nothing to export yet'); return; }
+  var stamp = todayISO();
+  loadSheetJS().then(function(){
+    var ws = XLSX.utils.json_to_sheet(rowsOfObjects);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, baseName+'-'+stamp+'.xlsx');
+    toast('Excel file downloaded');
+  }).catch(function(){
+    var keys = Object.keys(rowsOfObjects[0]);
+    var lines=[keys.join(',')];
+    rowsOfObjects.forEach(function(o){ lines.push(keys.map(function(k){ return csvCell(o[k]); }).join(',')); });
+    downloadBlob(new Blob([lines.join('\n')], {type:'text/csv'}), baseName+'-'+stamp+'.csv');
+    toast("You're offline, so it saved as CSV — Excel opens it fine");
+  });
+}
+$('btnExportTx').addEventListener('click', function(){
+  exportRows(txns.map(function(t){
+    return { Date:t.date||'', Description:t.desc||'', Type:t.kind, Amount: t.kind==='expense' ? -t.amount : t.amount };
+  }), 'transactions', 'Transactions');
+});
+$('btnExportEv').addEventListener('click', function(){
+  exportRows(events.map(function(e){
+    return { Date:e.date||'', Start:e.timeLabel||'', Title:e.title||'' };
+  }), 'calendar-events', 'Events');
+});
+$('btnImportXlsx').addEventListener('click', function(){ $('fileXlsx').click(); });
+$('fileXlsx').addEventListener('change', function(){
+  var f=this.files[0]; this.value=''; if(!f) return;
+  var kindMode=$('importKindX').value;
+  if(/\.csv$/i.test(f.name)){
+    var rd=new FileReader();
+    rd.onload=function(){ importRows(parseCSV(String(rd.result)), kindMode); };
+    rd.readAsText(f);
+    return;
+  }
+  loadSheetJS().then(function(){
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var wb = XLSX.read(rd.result, {type:'array', cellDates:true});
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
+        importRows(rows, kindMode);
+      }catch(err){ toast("Couldn't read that file"); }
+    };
+    rd.readAsArrayBuffer(f);
+  }).catch(function(){ toast('Excel import needs internet the first time — try again online'); });
+});
+
+/* ---------------- Google Calendar ---------------- */
+var gToken = load(K.tok, null);   // {access_token, expires_at}
+function tokenValid(){ return gToken && gToken.access_token && Date.now() < gToken.expires_at - 60000; }
+
+var gisPromise=null;
+function loadGIS(){
+  if(window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if(gisPromise) return gisPromise;
+  gisPromise = new Promise(function(res, rej){
+    var s=document.createElement('script');
+    s.src='https://accounts.google.com/gsi/client';
+    s.onload=function(){ res(); };
+    s.onerror=function(){ gisPromise=null; rej(new Error("Couldn't load Google sign-in — check your internet")); };
+    document.head.appendChild(s);
+  });
+  return gisPromise;
+}
+function requestGoogleToken(interactive){
+  return loadGIS().then(function(){
+    return new Promise(function(res, rej){
+      var tc = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/calendar.events',
+        callback: function(resp){
+          if(resp && resp.access_token){
+            gToken = { access_token: resp.access_token, expires_at: Date.now() + (resp.expires_in||3600)*1000 };
+            save(K.tok, gToken);
+            res(gToken);
+          }else{
+            rej(new Error(resp && resp.error ? resp.error : 'Sign-in did not finish'));
+          }
+        },
+        error_callback: function(err){
+          var t = err && err.type;
+          if(t==='popup_closed') rej(new Error('Sign-in window was closed before finishing'));
+          else if(t==='popup_failed_to_open') rej(new Error('Pop-up blocked — allow pop-ups for this site and try again'));
+          else rej(new Error('Google sign-in failed. Check the Client ID and that this app\'s address is listed under "Authorized JavaScript origins".'));
+        }
+      });
+      tc.requestAccessToken({ prompt: interactive ? '' : 'none' });
+    });
+  });
+}
+function ensureToken(){
+  if(tokenValid()) return Promise.resolve(gToken);
+  return requestGoogleToken(true);
+}
+function gFetch(path, opts){
+  return ensureToken().then(function(tok){
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers, { 'Authorization':'Bearer '+tok.access_token });
+    return fetch('https://www.googleapis.com/calendar/v3'+path, opts);
+  }).then(function(r){
+    if(r.status===401 || r.status===403){
+      gToken=null; save(K.tok, null);
+      throw new Error('Google session expired — tap "Sign in with Google" again');
+    }
+    if(!r.ok) throw new Error('Google Calendar error ('+r.status+')');
+    return r.status===204 ? null : r.json();
+  });
+}
+function fetchEvents(){
+  var now = new Date();
+  var max = new Date(now.getTime() + 14*86400000);
+  var q = '?singleEvents=true&orderBy=startTime&maxResults=50'
+        + '&timeMin='+encodeURIComponent(now.toISOString())
+        + '&timeMax='+encodeURIComponent(max.toISOString());
+  return gFetch('/calendars/primary/events'+q).then(function(data){
+    var tf = new Intl.DateTimeFormat(undefined, {hour:'numeric', minute:'2-digit'});
+    events = (data.items||[]).map(function(ev){
+      var allDay = !!(ev.start && ev.start.date);
+      var startISO = allDay ? ev.start.date : (ev.start && ev.start.dateTime) || '';
+      var d = allDay ? startISO : startISO.slice(0,10);
+      return {
+        id: ev.id,
+        title: ev.summary || '(no title)',
+        date: d,
+        allDay: allDay,
+        timeLabel: allDay ? 'All day' : (startISO ? tf.format(new Date(startISO)) : ''),
+        sort: allDay ? d+'T00:00' : startISO
+      };
+    });
+    save(K.events, events);
+    renderEvents(); renderHome(); renderStatusPills();
+    $('cntEv').textContent = events.length;
+  });
+}
+function renderEvents(){
+  var el = $('eventList');
+  if(!events.length){ el.innerHTML = '<p class="empty">No events in the next 14 days.</p>'; return; }
+  var byDay = {};
+  events.forEach(function(e){ (byDay[e.date] = byDay[e.date] || []).push(e); });
+  var df = new Intl.DateTimeFormat(undefined, {weekday:'short', month:'short', day:'numeric'});
+  var html='';
+  Object.keys(byDay).sort().forEach(function(day){
+    var label;
+    try{ label = df.format(new Date(day+'T12:00:00')); }catch(e){ label = day; }
+    if(day===todayISO()) label = 'Today · '+label;
+    html += '<div class="day-h">'+esc(label)+'</div><ul class="list">';
+    byDay[day].sort(function(a,b){ return a.sort.localeCompare(b.sort); }).forEach(function(e){
+      html += '<li><div class="li-main"><div class="li-title">'+esc(e.title)+'</div>'
+            + '<div class="li-sub">'+esc(e.timeLabel)+'</div></div></li>';
+    });
+    html += '</ul>';
+  });
+  el.innerHTML = html;
+}
+function renderCalendarState(){
+  $('calSetupCard').hidden = !!clientId;
+  $('calConnectCard').hidden = !clientId || tokenValid();
+  $('calMain').hidden = !(clientId && tokenValid());
+  if(clientId && tokenValid() && !events.length){
+    fetchEvents().catch(function(err){ $('eventList').innerHTML='<p class="empty">'+esc(err.message)+'</p>'; });
+  } else if(events.length){
+    renderEvents();
+  }
+}
+$('btnConnectGoogle').addEventListener('click', function(){
+  requestGoogleToken(true).then(function(){
+    toast('Google Calendar connected');
+    renderCalendarState(); renderStatusPills();
+    return fetchEvents();
+  }).catch(function(err){ toast(err.message); });
+});
+$('btnRefreshCal').addEventListener('click', function(){
+  $('eventList').innerHTML='<p class="empty">Loading events…</p>';
+  fetchEvents().then(function(){ toast('Calendar updated'); })
+    .catch(function(err){ toast(err.message); renderCalendarState(); });
+});
+$('btnAddEvent').addEventListener('click', function(){
+  var title = $('evTitle').value.trim();
+  var date = $('evDate').value, time = $('evTime').value;
+  if(!title){ toast('Give the event a title'); return; }
+  if(!date || !time){ toast('Pick a date and start time'); return; }
+  var start = new Date(date+'T'+time);
+  var end = new Date(start.getTime() + parseInt($('evDur').value,10)*60000);
+  var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  gFetch('/calendars/primary/events', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ summary:title,
+      start:{ dateTime:start.toISOString(), timeZone:tz },
+      end:{ dateTime:end.toISOString(), timeZone:tz } })
+  }).then(function(){
+    toast('Event added to Google Calendar');
+    $('evTitle').value='';
+    return fetchEvents();
+  }).catch(function(err){ toast(err.message); renderCalendarState(); });
+});
+
+/* ---------------- settings ---------------- */
+$('originText').textContent = location.origin==='null' || location.protocol==='file:'
+  ? 'Open this app from its Render link first — the address appears here.'
+  : location.origin;
+$('btnCopyOrigin').addEventListener('click', function(){
+  var txt = location.origin;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('Copied'); }, function(){ toast(txt); });
+  } else { toast(txt); }
+});
+$('inClientId').value = clientId;
+$('btnSaveClientId').addEventListener('click', function(){
+  var v = $('inClientId').value.trim();
+  if(v && !/\.apps\.googleusercontent\.com$/.test(v)){
+    toast('That doesn\'t look right — it should end in .apps.googleusercontent.com');
+    return;
+  }
+  clientId = v; save(K.cid, clientId);
+  gToken=null; save(K.tok, null);
+  toast(v ? 'Client ID saved' : 'Client ID removed');
+  renderStatusPills(); renderCalendarState();
+});
+$('btnTestGoogle').addEventListener('click', function(){
+  if(!clientId){ toast('Paste and save your Client ID first'); return; }
+  var pill=$('stGoogle');
+  pill.className='pill'; pill.innerHTML='<span class="dot"></span>Testing…';
+  requestGoogleToken(true)
+    .then(function(){ return gFetch('/calendars/primary/events?maxResults=1'); })
+    .then(function(){
+      toast('It works! Google Calendar is connected.');
+      renderStatusPills(); renderCalendarState();
+      return fetchEvents();
+    })
+    .catch(function(err){
+      pill.className='pill bad'; pill.innerHTML='<span class="dot"></span>Failed';
+      toast(err.message);
+    });
+});
+$('btnWipe').addEventListener('click', function(){
+  if(confirm('Erase ALL app data on this device (transactions, settings, sign-in)?')){
+    Object.keys(K).forEach(function(k){ localStorage.removeItem(K[k]); });
+    location.reload();
+  }
+});
+
+/* ---------------- status + home ---------------- */
+function renderStatusPills(){
+  var g=$('stGoogle');
+  if(!clientId){ g.className='pill'; g.innerHTML='<span class="dot"></span>Not set up'; }
+  else if(tokenValid()){ g.className='pill good'; g.innerHTML='<span class="dot"></span>Connected'; }
+  else { g.className='pill'; g.innerHTML='<span class="dot"></span>Saved — sign in to connect'; }
+  var q=$('stQb');
+  var n = txns.filter(function(t){ return t.src==='import'; }).length;
+  if(n){ q.className='pill good'; q.innerHTML='<span class="dot"></span>'+n+' rows imported'; }
+  else { q.className='pill'; q.innerHTML='<span class="dot"></span>No data yet'; }
+
+  var hs=$('homeStatus');
+  function chip(label, ok, txt){
+    return '<span class="pill '+(ok?'good':'')+'"><span class="dot"></span>'+esc(label)+': '+esc(txt)+'</span>';
+  }
+  hs.innerHTML =
+    chip('Calendar', tokenValid(), tokenValid() ? 'connected' : (clientId ? 'sign in' : 'set up')) +
+    chip('Excel', true, 'ready') +
+    chip('QuickBooks', n>0, n>0 ? n+' rows' : 'import CSV');
+}
+function renderHome(){
+  var h = new Date().getHours();
+  $('greeting').textContent = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+  $('todayLine').textContent = new Intl.DateTimeFormat(undefined, {weekday:'long', month:'long', day:'numeric', year:'numeric'}).format(new Date());
+  var today = todayISO();
+  var todays = events.filter(function(e){ return e.date===today; });
+  var el=$('homeAgenda');
+  if(!clientId){
+    el.innerHTML='<p class="empty">Connect Google Calendar to see today\'s events here.</p>';
+  } else if(!todays.length){
+    el.innerHTML='<p class="empty">Nothing scheduled today.</p>';
+  } else {
+    el.innerHTML='<ul class="list">'+todays.map(function(e){
+      return '<li><div class="li-main"><div class="li-title">'+esc(e.title)+'</div><div class="li-sub">'+esc(e.timeLabel)+'</div></div></li>';
+    }).join('')+'</ul>';
+  }
+}
+
+/* ---------------- install (Add to Home screen) ---------------- */
+(function injectManifest(){
+  try{
+    if(location.protocol!=='https:') return;
+    var icon = 'data:image/svg+xml,'+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2a78d6"/><text x="50" y="66" font-size="46" font-family="system-ui,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">BH</text></svg>');
+    var man = {
+      name:'Business Hub', short_name:'BizHub',
+      start_url: location.href.split('#')[0],
+      display:'standalone', background_color:'#f9f9f7', theme_color:'#2a78d6',
+      icons:[{ src:icon, sizes:'any', type:'image/svg+xml', purpose:'any' }]
+    };
+    var link=document.createElement('link');
+    link.rel='manifest';
+    link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
+    document.head.appendChild(link);
+  }catch(e){}
+})();
+
+/* ---------------- init ---------------- */
+$('txDate').value = todayISO();
+$('evDate').value = todayISO();
+(function(){
+  var d=new Date(Date.now()+3600000);
+  $('evTime').value = String(d.getHours()).padStart(2,'0')+':00';
+})();
+$('cntEv').textContent = events.length;
+renderMoney(); renderHome(); renderStatusPills();
+show('home');
+})();
+</script>
+</body>
+</html>
